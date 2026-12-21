@@ -13,7 +13,6 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
-use Illuminate\Auth\AuthenticationException;
 use Laravel\Passport\Token;
 
 class AccessTokens extends Page implements HasTable
@@ -133,9 +132,7 @@ class AccessTokens extends Page implements HasTable
                         ->required(),
                 ])
                 ->action(function (array $data): void {
-                    $user = auth()->user() ?? throw new AuthenticationException;
-                    $name = $data['name'] ?? null;
-                    $token = $user->createToken(is_string($name) ? $name : '', ['*']);
+                    $token = auth()->user()->createToken($data['name'], ['*']);
 
                     $this->plainTextToken = $token->accessToken;
 
