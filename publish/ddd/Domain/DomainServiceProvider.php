@@ -15,6 +15,9 @@ use ReflectionClass;
 
 abstract class DomainServiceProvider extends ServiceProvider
 {
+    /**
+     * @var array<int, string>
+     */
     protected static array $domainNamespaces = [];
 
     protected string $path;
@@ -23,8 +26,14 @@ abstract class DomainServiceProvider extends ServiceProvider
 
     protected string $name;
 
+    /**
+     * @var string|array<int, string>
+     */
     protected string|array $webMiddleware = 'web';
 
+    /**
+     * @var string|array<int, string>
+     */
     protected string|array $apiMiddleware = 'api';
 
     protected ?string $routeDomain = null;
@@ -33,12 +42,24 @@ abstract class DomainServiceProvider extends ServiceProvider
 
     protected ?string $apiRouteName = null;
 
+    /**
+     * @var array<string, class-string>
+     */
     protected static array $facades = [];
 
+    /**
+     * @var array<string, class-string>
+     */
     protected static array $bladeComponents = [];
 
+    /**
+     * @var array<int|string, string>
+     */
     protected static array $livewireComponents = [];
 
+    /**
+     * @var array<string, class-string>
+     */
     protected static array $viewComposers = [];
 
     public function register(): void
@@ -71,7 +92,7 @@ abstract class DomainServiceProvider extends ServiceProvider
     {
         $reflector = new ReflectionClass(static::class);
 
-        $this->path = dirname($reflector->getFileName(), 2);
+        $this->path = dirname((string) $reflector->getFileName(), 2);
 
         $this->namespace = Str::of($reflector->getNamespaceName())
             ->before('\\Providers')
@@ -187,6 +208,9 @@ abstract class DomainServiceProvider extends ServiceProvider
         $this->routes('api.php', $this->apiMiddleware, $this->apiRouteName ?? "{$this->name}.api.");
     }
 
+    /**
+     * @param  string|array<int, string>  $middleware
+     */
     protected function routes(string $file, string|array $middleware, string $name): void
     {
         $path = "{$this->path}/routes/{$file}";
@@ -198,7 +222,9 @@ abstract class DomainServiceProvider extends ServiceProvider
         $route = Route::middleware($middleware)
             ->name($name);
 
-        if ($domain = $this->routeDomain ?? config("app.domains.{$this->name}")) {
+        $domain = $this->routeDomain ?? config("app.domains.{$this->name}");
+
+        if (is_string($domain) && $domain !== '') {
             $route->domain($domain);
         }
 

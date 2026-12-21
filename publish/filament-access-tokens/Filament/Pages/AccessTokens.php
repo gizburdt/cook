@@ -13,6 +13,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
+use Illuminate\Auth\AuthenticationException;
 use Laravel\Passport\Token;
 
 class AccessTokens extends Page implements HasTable
@@ -71,13 +72,13 @@ class AccessTokens extends Page implements HasTable
                     ->icon(Heroicon::OutlinedKey)
                     ->iconButton()
                     ->modalHeading(__('Client credentials'))
-                    ->modalDescription(fn (Token $record): string => $record->client->secret
+                    ->modalDescription(fn (Token $record): string => $record->client?->secret
                         ? __('Confidential client. Keep the secret safe.')
                         : __('PKCE public client. No secret required.'))
                     ->schema(fn (Token $record): array => [
                         TextInput::make('client_id')
                             ->label(__('Client ID'))
-                            ->default($record->client->id)
+                            ->default($record->client?->id)
                             ->readOnly()
                             ->copyable(copyMessage: __('Copied!')),
                     ])
@@ -132,7 +133,9 @@ class AccessTokens extends Page implements HasTable
                         ->required(),
                 ])
                 ->action(function (array $data): void {
-                    $token = auth()->user()->createToken($data['name'], ['*']);
+                    $user = auth()->user() ?? throw new AuthenticationException;
+                    $name = $data['name'] ?? null;
+                    $token = $user->createToken(is_string($name) ? $name : '', ['*']);
 
                     $this->plainTextToken = $token->accessToken;
 

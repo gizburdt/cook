@@ -3,16 +3,21 @@
 namespace App\Http\Resources;
 
 use Illuminate\Container\Container;
-use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
-use JsonSerializable;
 
 abstract class Resource extends JsonResource
 {
+    /**
+     * @var array<int, string>
+     */
     protected array $only = [];
 
+    /**
+     * @param  array<int, string>  $fields
+     */
     public function only(array $fields): self
     {
         $this->only = $fields;
@@ -20,6 +25,9 @@ abstract class Resource extends JsonResource
         return $this;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function resolve($request = null): array
     {
         $data = $this->toCollection(
@@ -28,18 +36,14 @@ abstract class Resource extends JsonResource
             return $collect->only($this->only);
         });
 
-        // Inherited from parent
-        if ($data instanceof Arrayable) {
-            $data = $data->toArray();
-        } elseif ($data instanceof JsonSerializable) {
-            $data = $data->jsonSerialize();
-        }
-
-        return $this->filter((array) $data);
+        return $this->filter($data->toArray());
     }
 
+    /**
+     * @return Collection<string, mixed>
+     */
     protected function toCollection(Request $payload): Collection
     {
-        return collect($this->toArray($payload));
+        return collect(Arr::from($this->toArray($payload)));
     }
 }

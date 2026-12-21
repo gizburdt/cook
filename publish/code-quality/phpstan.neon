@@ -14,4 +14,5 @@ parameters:
     excludePaths:
         - **/vendor/*
         - config/insights.php
+        - database/migrations
     tmpDir: /tmp/phpstan

@@ -11,6 +11,8 @@ class Notifiable extends VendorNotifiable
 
     public function routeNotificationForDiscord(): ?string
     {
-        return config('health.notifications.discord.webhook_url');
+        $url = config('health.notifications.discord.webhook_url');
+
+        return is_string($url) && $url !== '' ? $url : null;
     }
 }

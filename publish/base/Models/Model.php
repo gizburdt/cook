@@ -9,7 +9,7 @@ class Model extends EloquentModel
 {
     protected $guarded = [];
 
-    public static function morphAlias(): string
+    public static function morphAlias(): int|string
     {
         return Relation::getMorphAlias(static::class);
     }
