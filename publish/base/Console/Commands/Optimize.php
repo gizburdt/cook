@@ -24,7 +24,7 @@ class Optimize extends Command
     /**
      * Execute the console command.
      */
-    public function handle()
+    public function handle(): void
     {
         if (class_exists(ScheduleCheckHeartbeatCommand::class)) {
             $this->call(ScheduleCheckHeartbeatCommand::class);
