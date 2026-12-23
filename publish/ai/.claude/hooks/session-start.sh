@@ -1,7 +1,7 @@
 #!/bin/bash
 # Prepares a Claude Code on the web session so tests and Pint can run:
-# Composer dependencies, .env, a MySQL 8 server with the databases from .env and
-# phpunit.xml, Passport keys and the built frontend assets.
+# Composer dependencies, .env, a MySQL 8 or PostgreSQL server with the databases from
+# .env and phpunit.xml, Passport keys and the built frontend assets.
 set -euo pipefail
 
 if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
@@ -69,6 +69,45 @@ if [ "$(env_value DB_CONNECTION)" = "mysql" ]; then
     for database in "$(env_value DB_DATABASE)" "$(phpunit_value DB_DATABASE)"; do
         if [[ "$database" =~ ^[A-Za-z0-9_]+$ ]]; then
             mysql -h127.0.0.1 -uroot -e "CREATE DATABASE IF NOT EXISTS \`$database\`;"
+        fi
+    done
+fi
+
+if [ "$(env_value DB_CONNECTION)" = "pgsql" ]; then
+    if ! command -v pg_ctlcluster >/dev/null 2>&1; then
+        apt-get update -qq || true
+        DEBIAN_FRONTEND=noninteractive apt-get install -y -qq postgresql >/dev/null
+    fi
+
+    # The environment's setup script installs a current pgvector; this is the fallback without it.
+    version="$(pg_lsclusters -h | awk 'NR == 1 { print $1 }')"
+
+    if [ ! -f "/usr/share/postgresql/$version/extension/vector.control" ]; then
+        apt-get update -qq || true
+        DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "postgresql-$version-pgvector" >/dev/null \
+            || echo "Could not install pgvector, vector columns will not work."
+    fi
+
+    # Postgres over local TCP without a password, matching the default .env.example.
+    hba="/etc/postgresql/$version/main/pg_hba.conf"
+    sed -ri 's/^(host\s+all\s+all\s+(127\.0\.0\.1\/32|::1\/128)\s+)scram-sha-256/\1trust/' "$hba"
+
+    if pg_isready -q -h 127.0.0.1; then
+        pg_ctlcluster "$version" main reload
+    else
+        pg_ctlcluster "$version" main start
+    fi
+
+    for _ in $(seq 1 60); do
+        pg_isready -q -h 127.0.0.1 && break
+        sleep 1
+    done
+
+    # -w: fail instead of waiting for a password.
+    for database in "$(env_value DB_DATABASE)" "$(phpunit_value DB_DATABASE)"; do
+        if [[ "$database" =~ ^[A-Za-z0-9_]+$ ]] \
+            && [ -z "$(psql -w -h 127.0.0.1 -U postgres -tAc "select 1 from pg_database where datname = '$database'")" ]; then
+            psql -w -h 127.0.0.1 -U postgres -qc "create database \"$database\""
         fi
     done
 fi
