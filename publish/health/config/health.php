@@ -27,7 +27,7 @@ return [
 
         'notifiable' => Notifiable::class,
 
-        'throttle_notifications_for_minutes' => 120,
+        'throttle_notifications_for_minutes' => 240,
         'throttle_notifications_key' => 'health:latestNotificationSentAt:',
 
         'mail' => [
