@@ -30,6 +30,7 @@ class AddHealthChecks extends NodeVisitorAbstract
     protected array $missingUseStatements = [];
 
     protected array $requiredUseStatements = [
+        'App\Support\Health\IgnoredAdvisories',
         'Spatie\Health\Facades\Health',
         'Spatie\Health\Checks\Checks\CacheCheck',
         'Spatie\Health\Checks\Checks\DatabaseCheck',
@@ -245,7 +246,7 @@ class AddHealthChecks extends NodeVisitorAbstract
             new ArrayItem($this->createSimpleCheck('RedisCheck')),
             new ArrayItem($this->createRedisMemoryUsageCheck()),
             new ArrayItem($this->createScheduleCheck()),
-            new ArrayItem($this->createSimpleCheck('SecurityAdvisoriesCheck')),
+            new ArrayItem($this->createSecurityAdvisoriesCheck()),
             new ArrayItem($this->createUsedDiskSpaceCheck()),
         ], ['kind' => Array_::KIND_SHORT]);
 
@@ -269,6 +270,21 @@ class AddHealthChecks extends NodeVisitorAbstract
         return new StaticCall(
             new Name($className),
             new Identifier('new')
+        );
+    }
+
+    protected function createSecurityAdvisoriesCheck(): MethodCall
+    {
+        return new MethodCall(
+            new StaticCall(
+                new Name('SecurityAdvisoriesCheck'),
+                new Identifier('new')
+            ),
+            new Identifier('ignoredAdvisoryIds'),
+            [new Arg(new StaticCall(
+                new Name('IgnoredAdvisories'),
+                new Identifier('fromComposer')
+            ))]
         );
     }
 
