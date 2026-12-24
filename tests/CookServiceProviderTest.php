@@ -124,7 +124,8 @@ it('has health publishable files', function () {
 
     expect(file_exists($basePath.'/config/health.php'))->toBeTrue()
         ->and(file_exists($basePath.'/Support/Notifiable.php'))->toBeTrue()
-        ->and(file_exists($basePath.'/Support/Notification.php'))->toBeTrue();
+        ->and(file_exists($basePath.'/Support/Notification.php'))->toBeTrue()
+        ->and(file_exists($basePath.'/Support/IgnoredAdvisories.php'))->toBeTrue();
 });
 
 it('has backups publishable files', function () {
@@ -189,6 +190,15 @@ it('health notification file has to discord method', function () {
     expect($content)
         ->toContain('public function toDiscord()')
         ->toContain('use Gizburdt\Talk\Discord\DiscordMessage;');
+});
+
+it('health ignored advisories file reads the ignored ids from composer.json', function () {
+    $content = file_get_contents(dirname(__DIR__).'/publish/health/Support/IgnoredAdvisories.php');
+
+    expect($content)
+        ->toContain('namespace App\\Support\\Health;')
+        ->toContain('public static function fromComposer(')
+        ->toContain("'config.policy.advisories.ignore-id'");
 });
 
 it('health notifiable file has route notification for discord method', function () {
@@ -325,7 +335,8 @@ it('health command publishes expected files', function () {
     expect(commandSource('Health'))
         ->toContain("'config/health.php' => 'config/health.php'")
         ->toContain("'Support/Notifiable.php' => 'app/Support/Health/Notifiable.php'")
-        ->toContain("'Support/Notification.php' => 'app/Support/Health/Notification.php'");
+        ->toContain("'Support/Notification.php' => 'app/Support/Health/Notification.php'")
+        ->toContain("'Support/IgnoredAdvisories.php' => 'app/Support/Health/IgnoredAdvisories.php'");
 });
 
 it('failed job monitor command publishes expected files', function () {

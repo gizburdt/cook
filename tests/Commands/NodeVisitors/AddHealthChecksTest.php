@@ -42,6 +42,7 @@ PHP;
         ->toContain('RedisMemoryUsageCheck::new()')
         ->toContain('ScheduleCheck::new()')
         ->toContain('SecurityAdvisoriesCheck::new()')
+        ->toContain('->ignoredAdvisoryIds(IgnoredAdvisories::fromComposer())')
         ->toContain('UsedDiskSpaceCheck::new()');
 });
 
@@ -109,7 +110,8 @@ PHP;
         ->toContain('use Spatie\Health\Checks\Checks\ScheduleCheck')
         ->toContain('use Spatie\Health\Checks\Checks\UsedDiskSpaceCheck')
         ->toContain('use Spatie\CpuLoadHealthCheck\CpuLoadCheck')
-        ->toContain('use Spatie\SecurityAdvisoriesHealthCheck\SecurityAdvisoriesCheck');
+        ->toContain('use Spatie\SecurityAdvisoriesHealthCheck\SecurityAdvisoriesCheck')
+        ->toContain('use App\Support\Health\IgnoredAdvisories');
 });
 
 it('adds use statements in namespaced files', function () {
@@ -291,7 +293,7 @@ PHP;
         ->toMatch('/QueueCheck::new\(\),[\s]+RedisCheck::new\(\)/s')
         ->toMatch('/RedisCheck::new\(\),[\s]+RedisMemoryUsageCheck::new\(\)/s')
         ->toMatch('/ScheduleCheck::new\(\)[\s]+->heartbeatMaxAgeInMinutes\(2\),[\s]+SecurityAdvisoriesCheck::new\(\)/s')
-        ->toMatch('/SecurityAdvisoriesCheck::new\(\),[\s]+UsedDiskSpaceCheck::new\(\)/s');
+        ->toMatch('/SecurityAdvisoriesCheck::new\(\)[\s]+->ignoredAdvisoryIds\(IgnoredAdvisories::fromComposer\(\)\),[\s]+UsedDiskSpaceCheck::new\(\)/s');
 });
 
 it('formats method chains on new lines within health checks', function () {

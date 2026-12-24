@@ -230,6 +230,13 @@ class FormatPreservingPrinter extends Standard
                     $checks
                 );
 
+                // Format SecurityAdvisoriesCheck method chain on separate lines
+                $checks = preg_replace(
+                    '/(SecurityAdvisoriesCheck::new\(\))(->ignoredAdvisoryIds\(IgnoredAdvisories::fromComposer\(\)\))/',
+                    "$1\n                $2",
+                    $checks
+                );
+
                 // Format UsedDiskSpaceCheck method chain on separate lines
                 $checks = preg_replace(
                     '/(UsedDiskSpaceCheck::new\(\))(->warnWhenUsedSpaceIsAbovePercentage\([^)]+\))/',

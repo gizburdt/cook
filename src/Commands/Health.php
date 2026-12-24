@@ -27,6 +27,7 @@ class Health extends Command
         'config/health.php' => 'config/health.php',
         'Support/Notifiable.php' => 'app/Support/Health/Notifiable.php',
         'Support/Notification.php' => 'app/Support/Health/Notification.php',
+        'Support/IgnoredAdvisories.php' => 'app/Support/Health/IgnoredAdvisories.php',
     ];
 
     protected array $packages = [
