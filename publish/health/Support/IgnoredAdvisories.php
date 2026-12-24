@@ -24,6 +24,6 @@ class IgnoredAdvisories
             return [];
         }
 
-        return array_values(array_map('strval', array_is_list($ids) ? $ids : array_keys($ids)));
+        return array_map('strval', array_is_list($ids) ? $ids : array_keys($ids));
     }
 }
