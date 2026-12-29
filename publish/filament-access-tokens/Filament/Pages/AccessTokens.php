@@ -50,8 +50,9 @@ class AccessTokens extends Page implements HasTable
                     ->badge()
                     ->placeholder(__('None')),
 
-                IconColumn::make('revoked')
-                    ->label(__('Revoked'))
+                IconColumn::make('active')
+                    ->label(__('Active'))
+                    ->state(fn (Token $record): bool => ! $record->revoked && ! $record->expires_at?->isPast())
                     ->boolean(),
 
                 TextColumn::make('expires_at')
