@@ -2,13 +2,11 @@ name: Audit
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [master]
-    paths-ignore:
-      - '**.md'
-      - '.ai/**'
-  push:
-    branches-ignore:
-      - '**'
+    paths:
+      - 'composer.json'
+      - 'composer.lock'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
@@ -16,6 +14,7 @@ concurrency:
 
 jobs:
   audit:
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
 
     steps:

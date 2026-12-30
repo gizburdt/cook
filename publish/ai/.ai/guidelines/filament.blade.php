@@ -1,30 +1,30 @@
 # Filament
 
-When Filament is used in this project, there will be a lot of code and existing guidelines. Follow those guidelines, and give the ones below priority in case of any conflicting rules.
+Follow the existing Filament guidelines and code. The rules below win in case of a conflict.
 
 ---
 
 ## General
-- Ignore SoftDeletes completely in Filament, so no filters, custom queries, restore and force delete actions
+- Ignore SoftDeletes completely in Filament: no filters, custom queries, restore or force delete actions
 - Use `->visible()` rather than `->hidden()`
 
 ## Tables
-- Don't add `created_at`, `updated_at` and `delected_at` to forms and tables
-- Use our own `Simple*Action` instead of existing `*Action` in tables
+- Don't add `created_at`, `updated_at` and `deleted_at` to forms and tables
+- Use our own `Simple*Action` instead of the existing `*Action` in tables
 
 ## Forms
-- When creating forms, always use a section to put all the fields in, give it `columnSpanFull()`
+- Always put all the fields in a section, and give it `columnSpanFull()`
 
 ## Components
-- When using slug fields, make them live based on the title/name field, on blur
+- Make slug fields live based on the title/name field, on blur
 
 ## Labels
-- Don't use `translateLabel()`, instead use `label()` with `__()`
-- Use the translate method (`__()`) for all labels, placeholders, help texts, stats, etc.
+- Don't use `translateLabel()`, use `label()` with `__()`
+- Use `__()` for all labels, placeholders, help texts, stats, etc.
 
 ## Resources
-- Add `getLabel()`, `getPluralLabel()` and `getNavigationLabel()` methods with a `__()` to all resources, at the bottom
+- Add `getLabel()`, `getPluralLabel()` and `getNavigationLabel()` with `__()` to all resources, at the bottom
 
 ## Enums
-- When Enums are used in this project, add `implements HasLabel` from Filament
+- Add Filament's `implements HasLabel` to enums
 - Use `Enum::class` as parameter to `Select::options()`
