@@ -10,6 +10,9 @@ fi
 
 cd "$CLAUDE_PROJECT_DIR"
 
+# SessionStart stdout ends up in Claude's context, so send all install output to stderr.
+exec 1>&2
+
 export COMPOSER_ALLOW_SUPERUSER=1
 
 # Packagist dists are GitHub zipballs, which are unreachable here; rebuild them from git first.

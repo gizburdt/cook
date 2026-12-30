@@ -1,27 +1,28 @@
-name: Quality
+name: Checks
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [master]
     paths-ignore:
       - '**.md'
       - '.ai/**'
-  push:
-    branches-ignore:
-      - '**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
-  quality:
-    name: quality
+  checks:
+    if: ${{ !github.event.pull_request.draft }}
+    name: checks
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -37,7 +38,16 @@ jobs:
       - name: Install composer dependencies
         uses: ramsey/composer-install@v3
 
+      - name: Run Pint
+        run: ./vendor/bin/pint
+
+      - name: Commit changes
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: Fix styling
+
       - name: Run PHPStan
+        if: ${{ !cancelled() }}
         run: ./vendor/bin/phpstan --error-format=github
 
       - name: Run Insights

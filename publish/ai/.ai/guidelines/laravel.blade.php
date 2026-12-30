@@ -1,36 +1,27 @@
 # Laravel
 
-## Console
-- When a `php artisan migrate:fresh` is needed, always run with `--seed`
+- Always run `php artisan migrate:fresh` with `--seed`
 
 ## Models
-- Put the casts method on top of model classes
-- Use SoftDeletes for all models, unless there is a specific reason not to
-- Don't use $fillable in models, since we set `protected $guarded = [];` in the base model
-- Use `#[Scope]` when adding scopes to models
+- Put the casts method at the top of the class
+- Use SoftDeletes unless there is a specific reason not to
+- No `$fillable`: the base model sets `protected $guarded = [];`
+- Use `#[Scope]` for scopes
 @if (file_exists(base_path('app/Models/Model.php')))
-- Don't use `\Illuminate\Database\Eloquent\Model` to extend from, there is a custom `App\Models\Model` class that all models should extend from
+- Extend `App\Models\Model`, not Eloquent's `Model`
 @endif
 
-## Enums
-- Put enums in the `App\Enums` namespace
-- Use translation method `__()` for the label
-- Use UPPER_SNAKE_CASE for enum cases
-
-## Observers
-- Put observers in the `App\Observers` namespace and use `#[ObservedBy]` to register it to the model
-
-## Queries
-- When building a query, use `::query()` to start the query before calling other methods
+## Enums, observers, queries
+- Enums live in `App\Enums`, with UPPER_SNAKE_CASE cases and `__()` labels
+- Observers live in `App\Observers`, registered on the model with `#[ObservedBy]`
+- Start queries with `::query()`
 
 ## Migrations
-- Use datetime columns (instead of timestamp)
+- Use datetime columns, not timestamp
 - Put relationship columns at the start, after `id`, `uuid` and `hash`
-- Don't use migration to parse, convert or migrate data in the database, use a `one time operation`
-- In the `down` method of migration, use a new line for every `->dropColumn()`
+- Don't parse, convert or migrate data in a migration, use a one time operation
+- In `down`, one `->dropColumn()` per line
 
 ## Translations
-- Use `__('key')` and @lang('key') for translations
-- Put dot notated keys in lang/{locale}/{file}.php files
-- When key contains "enum", put in lang/{locale}/enums.php
-- Put the rest of the translations the rest in {locale}.json
+- Use `__('key')` and `@lang('key')`
+- Dot notated keys go in `lang/{locale}/{file}.php`, keys containing "enum" in `lang/{locale}/enums.php`, the rest in `{locale}.json`

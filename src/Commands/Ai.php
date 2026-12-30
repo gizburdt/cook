@@ -19,6 +19,7 @@ class Ai extends Command
         '.ai' => '.ai',
         '.claude/hooks' => '.claude/hooks',
         '.claude/settings.local.json' => '.claude/settings.local.json',
+        'config/boost.php' => 'config/boost.php',
     ];
 
     protected array $packages = [

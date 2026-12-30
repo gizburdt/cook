@@ -2,20 +2,21 @@ name: Audit
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [master]
-    paths-ignore:
-      - '**.md'
-      - '.ai/**'
-  push:
-    branches-ignore:
-      - '**'
+    paths:
+      - 'composer.json'
+      - 'composer.lock'
+  schedule:
+    - cron: '0 6 * * 1'
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   audit:
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
 
     steps:

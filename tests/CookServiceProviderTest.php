@@ -307,6 +307,7 @@ it('ai command publishes expected files', function () {
     expect(commandSource('Ai'))
         ->toContain("'.ai' => '.ai'")
         ->toContain("'.claude/hooks' => '.claude/hooks'")
+        ->toContain("'config/boost.php' => 'config/boost.php'")
         ->toContain("'.claude/settings.local.json' => '.claude/settings.local.json'")
         ->not->toContain("'.claude' => '.claude'");
 });
@@ -361,4 +362,17 @@ it('files helper method is protected', function () {
 
     expect($reflection->isProtected())
         ->toBeTrue();
+});
+
+it('publishes one checks workflow instead of separate quality and styling ones', function () {
+    $workflows = dirname(__DIR__).'/publish/code-quality/.github/workflows';
+
+    expect(file_exists($workflows.'/checks.yml'))->toBeTrue()
+        ->and(file_exists($workflows.'/quality.yml'))->toBeFalse()
+        ->and(file_exists($workflows.'/styling.yml'))->toBeFalse();
+});
+
+it('keeps the install output of the session start hook out of the context', function () {
+    expect(file_get_contents(dirname(__DIR__).'/publish/ai/.claude/hooks/session-start.sh'))
+        ->toContain('exec 1>&2');
 });
