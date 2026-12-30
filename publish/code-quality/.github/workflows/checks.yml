@@ -20,7 +20,20 @@ jobs:
     if: ${{ !github.event.pull_request.draft }}
     name: checks
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: testing
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -31,6 +44,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
+          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, pdo_mysql
           coverage: none
 
       - name: Configure Composer auth
@@ -38,8 +52,32 @@ jobs:
           TOKEN: ${{ github.token }}
         run: echo "COMPOSER_AUTH={\"github-oauth\":{\"github.com\":\"$TOKEN\"}}" >> "$GITHUB_ENV"
 
-      - name: Install composer dependencies
+      - name: Install Composer dependencies
         uses: ramsey/composer-install@v3
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install NPM dependencies
+        run: npm ci
+
+      - name: Build assets
+        run: npm run build
+
+      - name: Copy environment file
+        run: cp .env.example .env
+
+      - name: Generate app key
+        run: php artisan key:generate
+
+      - name: Generate Passport keys
+        run: |
+          if php artisan list --raw | grep -q '^passport:keys'; then
+            php artisan passport:keys --no-interaction
+          fi
 
       - name: Run Pint
         run: ./vendor/bin/pint
@@ -48,6 +86,7 @@ jobs:
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: Fix styling
+          file_pattern: '*.php'
 
       - name: Run PHPStan
         if: ${{ !cancelled() }}
@@ -56,3 +95,14 @@ jobs:
       - name: Run Insights
         if: ${{ !cancelled() }}
         run: php artisan insights --no-interaction --disable-security-check
+
+      - name: Execute tests
+        if: ${{ !cancelled() }}
+        run: php artisan test --parallel
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: testing
+          DB_USERNAME: root
+          DB_PASSWORD: ''

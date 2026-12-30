@@ -369,7 +369,8 @@ it('publishes one checks workflow instead of separate quality and styling ones',
 
     expect(file_exists($workflows.'/checks.yml'))->toBeTrue()
         ->and(file_exists($workflows.'/quality.yml'))->toBeFalse()
-        ->and(file_exists($workflows.'/styling.yml'))->toBeFalse();
+        ->and(file_exists($workflows.'/styling.yml'))->toBeFalse()
+        ->and(file_exists($workflows.'/tests.yml'))->toBeFalse();
 });
 
 it('keeps the install output of the session start hook out of the context', function () {
